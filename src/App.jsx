@@ -4,9 +4,13 @@ import install1 from './assets/install-1.jpg'
 import install2 from './assets/install-2.jpg'
 import install3 from './assets/install-3.jpg'
 import apartmentTop from './assets/apartment-top.png'
+import uiEnergija from './assets/ui-energija.webp'
+import uiSoba from './assets/ui-soba.webp'
+import uiUredjaji from './assets/ui-uredjaji.webp'
+import uiNalog from './assets/ui-nalog.webp'
 import {
   IconBulb, IconDrop, IconShield, IconCamera, IconThermo, IconKey,
-  IconArrowRight, IconMail, IconInstagram,
+  IconArrowRight, IconMail, IconInstagram, IconBolt, IconPanel, IconFan, IconUsers, IconMusic,
 } from './icons.jsx'
 import Simulator from './simulator/PhotoSimulator.jsx'
 import './App.css'
@@ -21,11 +25,11 @@ const PACKAGES = [
     forWho: 'Idealan za korisnike koji žele osnovu pametnog doma i jednostavno upravljanje svakodnevnim funkcijama.',
     includes: [
       'Automatizacija rasvete (uključivanje/isključivanje preko aplikacije)',
-      'Upravljanje roletnama i zavesama',
+      'Upravljanje roletnama i zavesama (gde postoji mogućnost)',
       'Mobilna aplikacija za Android/iOS',
       'Daljinska kontrola van doma, preko interneta',
     ],
-    devices: ['Pametni HUB', 'Pametni prekidači', 'Pametni dimeri', 'Kontroleri scena', 'Kontroleri roletni'],
+    devices: ['Pametni HUB', 'Pametni prekidači', 'Pametni dimeri', 'Kontroleri scena', 'Kontroleri roletni', 'Mali ekrani (paneli) za upravljanje'],
   },
   {
     id: 'safe',
@@ -49,7 +53,7 @@ const PACKAGES = [
       'Senzori za vrata i prozore — obaveštenje o neočekivanom otvaranju',
       'Senzori pokreta u odsustvu iz stana',
     ],
-    devices: ['Pametni HUB', 'Senzori otvorenih vrata/prozora', 'Senzori pokreta'],
+    devices: ['Pametni HUB', 'Senzori otvorenih vrata/prozora', 'Senzori pokreta', 'Senzori ljudskog prisustva'],
   },
   {
     id: 'security2',
@@ -62,7 +66,7 @@ const PACKAGES = [
       'IP kamere',
       'Pristup kamerama u realnom vremenu, van doma',
     ],
-    devices: ['Pametni HUB', 'Senzori otvorenih vrata/prozora', 'Senzori pokreta', 'Pametne IP kamere'],
+    devices: ['Pametni HUB', 'Senzori otvorenih vrata/prozora', 'Senzori pokreta', 'Pametne IP kamere', 'Pametan displej za kontrolu sistema'],
   },
   {
     id: 'klima',
@@ -90,6 +94,52 @@ const PACKAGES = [
     ],
     devices: ['Pametni HUB', 'Pametna brava'],
   },
+]
+
+// Dodatni paketi iz kataloga 2027 (04_Smartino/01_Ponude i Cenovnik/katalog2027.pdf)
+const EXTRA_PACKAGES = [
+  {
+    id: 'energija', icon: IconBolt, name: 'Energija', tagline: 'Pametna potrošnja',
+    text: 'Pratite koliko struje troši kuća, uživo i po danima, i koji uređaj troši najviše. Sistem računa procenu računa u dinarima po EPS tarifama, pokazuje kada važi jeftinija struja i upozorava vas pre nego što pređete u skuplju zonu potrošnje.',
+    devices: 'Pametne utičnice sa merenjem potrošnje · Merač potrošnje u razvodnoj tabli',
+  },
+  {
+    id: 'panel', icon: IconPanel, name: 'Panel', tagline: 'Ceo dom na jednom ekranu',
+    text: 'Svetla, roletne, klima, alarm i kamere na jednom ekranu, raspoređeni po prostorijama. Zidni ekran u dnevnoj sobi ili pored ulaza zamenjuje gomilu aplikacija, a isti pregled imate i na telefonu, kod kuće ili van nje.',
+    devices: 'Pametni zidni displej · Mali panel kod ulaza',
+  },
+  {
+    id: 'aparati', icon: IconFan, name: 'Aparati', tagline: 'Kućni aparati pod kontrolom',
+    text: 'Veš mašina, sušilica, usisivač, prečišćivač vazduha, bojler i klime rade kao jedan sistem. Na telefon stiže poruka kada je veš gotov, usisivač pokrećete jednim dodirom ili po rasporedu, a pegla ili sušilica se same isključe ako ih zaboravite.',
+    devices: 'Pametne utičnice · Povezivanje postojećih aparata, koji ne moraju da budu pametni',
+  },
+  {
+    id: 'porodica', icon: IconUsers, name: 'Porodica', tagline: 'Organizovan dom',
+    text: 'Zajednički kalendar, lista za kupovinu i kućni poslovi sa podsetnicima stoje na istom ekranu kao i ostatak kuće. Vidite ko je kod kuće, a važna obaveštenja (curenje vode, alarm, prazna baterija u senzoru) stižu svim ukućanima na telefon.',
+    devices: 'Nisu potrebni novi uređaji, dovoljni su telefoni ukućana',
+  },
+  {
+    id: 'ambijent', icon: IconMusic, name: 'Ambijent', tagline: 'Atmosfera i zabava',
+    text: 'RGB rasveta, svetlosna traka iza televizora i pametni zvučnici povezuju se u scene kao što su „Film“, „Večera“ i „Laku noć“, koje jednim dodirom podese svetlo, muziku i roletne. Sistem može da prati i događaje, pa svetlo iza televizora zasvetli kad igra vaš omiljeni tim.',
+    devices: 'RGB sijalice i trake · Pametni zvučnici · Kontroleri scena',
+  },
+]
+
+// Snimci ekrana iz kataloga, isečeni tako da na njima nema ličnih podataka.
+const SCREENS = [
+  { src: uiEnergija, w: 1576, h: 562, title: 'Energija', text: 'Potrošnja uživo, po danima i procena računa.', wide: true },
+  { src: uiSoba, w: 977, h: 473, title: 'Soba', text: 'Svetla, roletne i klima jedne prostorije na istom mestu.' },
+  { src: uiUredjaji, w: 447, h: 397, title: 'Uređaji', text: 'Bojler, veš mašina, usisivač i vlaga u vazduhu.' },
+]
+
+const ACCOUNT = [
+  { title: 'Vaš projekat', text: 'Sve o vašem pametnom domu na jednom mestu.' },
+  { title: 'Ponude', text: 'Aktuelne ponude, uvek u poslednjoj verziji.' },
+  { title: 'Termini', text: 'Kada naša ekipa dolazi kod vas, sa datumom i vremenom.' },
+  { title: 'Razgovor sa ekipom', text: 'Pitate direktno ljude koji rade na vašem domu, a razgovor ostaje sačuvan.' },
+  { title: 'Uputstva i dokumenta', text: 'Kako se sistem koristi i dokumenta za vaš objekat.' },
+  { title: 'Katalog uređaja', text: 'Uređaji sa preliminarnim cenama.' },
+  { title: 'Servis i garancija', text: 'Stanje intervencija i garancije na ugrađenu opremu.' },
 ]
 
 const STEPS = [
@@ -153,14 +203,108 @@ function getPortalUrl() {
 
 const PORTAL_URL = getPortalUrl()
 
+// Svaka strana ima svoj index.html (data-page, data-root). Putanje su relativne, pa sajt radi i u podfolderu.
+const { page: PAGE = 'home', root: ROOT = './' } = document.documentElement.dataset
+
+// Sekcije koje postoje na podstranama; sve ostalo vodi na početnu.
+const PAGE_SECTIONS = {
+  'pametna-kuca': ['kako-radimo', 'paketi', 'dodatni-paketi', 'interfejs', 'simulator', 'kontakt'],
+  'pametni-biznis': ['primeri', 'kako-radimo', 'racunica', 'kontakt'],
+  platforma: ['kako-radimo', 'moduli', 'nalog', 'pitanja', 'kontakt'],
+}
+
+function sectionHref(id) {
+  return PAGE === 'home' || PAGE_SECTIONS[PAGE].includes(id) ? `#${id}` : `${ROOT}#${id}`
+}
+
+const HOME_HREF = PAGE === 'home' ? '#top' : ROOT
+
 const NAV_LINKS = [
-  { href: '#primeri', label: 'Automatizacija' },
-  { href: '#kako-radimo', label: 'Kako radimo' },
-  { href: '#platforma', label: 'Platforma' },
-  { href: '#pametni-dom', label: 'Pametni dom' },
-  { href: '#simulator', label: 'Uživo' },
-  { href: '#kontakt', label: 'Kontakt' },
+  { href: sectionHref('primeri'), label: 'Automatizacija' },
+  { href: sectionHref('kako-radimo'), label: 'Kako radimo' },
+  { href: `${ROOT}platforma/`, label: 'Platforma', page: 'platforma', tone: 'green' },
+  { href: `${ROOT}pametna-kuca/`, label: 'Pametni dom', page: 'pametna-kuca', tone: 'navy' },
+  { href: `${ROOT}pametni-biznis/`, label: 'Pametni biznis', page: 'pametni-biznis', tone: 'navy' },
+  { href: sectionHref('simulator'), label: 'Uživo' },
+  { href: '#kontakt', label: 'Kontakt', tone: 'green' },
 ]
+
+const PRODUCTS = [
+  { href: `${ROOT}pametna-kuca/`, label: 'Pametna kuća' },
+  { href: `${ROOT}pametni-biznis/`, label: 'Pametni biznis' },
+  { href: `${ROOT}platforma/`, label: 'Platforma' },
+]
+
+const QUOTE_FLOW = {
+  title: 'Primer: od upita do ponude',
+  steps: [
+    { n: '1', text: 'Klijent popuni upit na sajtu', small: 'do sada: poruka na Viberu' },
+    { auto: true, text: 'Upit sam ulazi u listu kontakata', small: 'automatski' },
+    { auto: true, text: 'Pravi se nacrt ponude iz cenovnika', small: 'automatski' },
+    { n: '2', text: 'Vi pregledate i odobrite', small: 'jedan klik' },
+    { auto: true, text: 'PDF stiže klijentu, podsetnik za javljanje za 3 dana', small: 'automatski' },
+  ],
+}
+
+const OFFICE_FLOW = {
+  title: 'Primer: jedan dan u poslovnom prostoru',
+  steps: [
+    { n: '1', text: 'Prvi zaposleni ulazi', small: 'PIN kod ili otisak prsta, bez ključa' },
+    { auto: true, text: 'Svetlo se pali tamo gde ima ljudi', small: 'automatski' },
+    { auto: true, text: 'Klima prelazi na radnu temperaturu', small: 'automatski' },
+    { n: '2', text: 'Poslednji zaposleni izlazi', small: 'kraj radnog dana' },
+    { auto: true, text: 'Svetlo i klima se gase, vrata se zaključavaju', small: 'automatski' },
+  ],
+}
+
+// Opisi i koraci na podstranama su predlog teksta (u dokumentu su bili prazni).
+const LANDINGS = {
+  'pametna-kuca': {
+    eyebrow: 'Pametna kuća',
+    title: 'Vaš dom,',
+    accent: 'prilagođen vašem načinu života.',
+    lead: 'Svetlo, klima, roletne, bezbednost i ulaz rade kao jedan sistem. Vi birate šta se dešava samo, a sve ostalo držite pod kontrolom sa telefona, i kada niste kod kuće.',
+    more: { href: '#paketi', label: 'Pogledajte pakete' },
+    processTitle: 'Manje brige o domu. Više vremena za život.',
+    processSub: 'Od prvog razgovora do završenog projekta prolazimo kroz četiri koraka, pa u svakom trenutku znate šta je sledeće.',
+    steps: [
+      { n: '01', title: 'Razgovor', text: 'Pričamo o vašem domu i navikama: šta vam smeta, šta želite da radi samo i u kojoj je fazi objekat.' },
+      { n: '02', title: 'Predlog i ponuda', text: 'Dobijate jasan spisak: šta ugrađujemo, u kojim prostorijama i koliko to košta.' },
+      { n: '03', title: 'Ugradnja i podešavanje', text: 'Postavljamo uređaje, povezujemo ih u jednu aplikaciju i podešavamo prema vašem danu.' },
+      { n: '04', title: 'Predaja i podrška', text: 'Prolazimo kroz sistem zajedno sa vama. Posle toga smo tu za pitanja, izmene i proširenja.' },
+    ],
+  },
+  'pametni-biznis': {
+    eyebrow: 'Pametni biznis',
+    title: 'Automatizacija prostora.',
+    accent: 'Inteligencija u svakom detalju.',
+    lead: 'Rasveta, klima, pristup i nadzor u vašem poslovnom prostoru rade zajedno, a administracija koja se ponavlja ide automatski. Vaš tim zato ima više vremena za posao.',
+    more: { href: '#primeri', label: 'Pogledajte primere' },
+    processTitle: 'Manje operativnih zadataka. Više vremena za poslovanje.',
+    processSub: 'Od prvog razgovora do završenog projekta idemo korak po korak, tako da posao ne mora da stane dok uvodimo novi sistem.',
+    steps: [
+      { n: '01', title: 'Razgovor', text: 'Pitamo kako prostor i tim rade danas i gde se gube vreme i energija.' },
+      { n: '02', title: 'Predlog i ponuda', text: 'Jasno napišemo šta automatizujemo prvo, šta može kasnije i koliko to košta.' },
+      { n: '03', title: 'Uvođenje', text: 'Ugrađujemo i podešavamo deo po deo. Svaki deo probamo sa vama pre nego što krenemo na sledeći.' },
+      { n: '04', title: 'Predaja i podrška', text: 'Pokažemo timu kako se sistem koristi i ostajemo uz vas za izmene i nove potrebe.' },
+    ],
+  },
+  platforma: {
+    eyebrow: 'Smartino platforma',
+    title: 'Ceo posao, od ponude do garancije,',
+    accent: 'u jednoj aplikaciji.',
+    lead: 'Kontakti, ponude, projekti, kalendar i servis su povezani, pa se podaci upisuju jednom. Uključujete samo module koji vam trebaju, a svako vidi samo ono što sme.',
+    more: { href: PORTAL_URL, label: 'Prijava u aplikaciju' },
+    processTitle: 'Sve što vam je potrebno. Dostupno na jednom mestu.',
+    processSub: 'Od prvog razgovora do svakodnevnog rada u platformi vode četiri koraka.',
+    steps: [
+      { n: '01', title: 'Razgovor i prezentacija', text: 'Pokažemo vam platformu i pitamo kako danas vodite posao.' },
+      { n: '02', title: 'Izbor modula', text: 'Zajedno biramo šta vam treba odmah, a šta može da sačeka.' },
+      { n: '03', title: 'Podešavanje', text: 'Unosimo osnovne podatke, pravimo naloge i određujemo ko šta vidi.' },
+      { n: '04', title: 'Početak rada i podrška', text: 'Prolazimo kroz platformu sa vašim timom i ostajemo tu za pitanja.' },
+    ],
+  },
+}
 
 const FAQ = [
   { q: 'Šta je Smartino platforma?', a: 'To je aplikacija u kojoj vodimo Vaš posao od prvog upita do garancije: ponudu, termine, radove, fotografije i servis. Vi preko svog naloga vidite samo ono što se tiče Vašeg projekta.' },
@@ -190,14 +334,22 @@ function Header() {
   return (
     <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="container header-row">
-        <a href="#top" className="brand">
+        <a href={HOME_HREF} className="brand">
           <img src={logo} alt="Smartino" className="brand-mark" />
           <span className="brand-name">Smartino</span>
         </a>
 
         <nav className={`main-nav ${open ? 'is-open' : ''}`}>
           {NAV_LINKS.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)}>{l.label}</a>
+            <a
+              key={l.label}
+              href={l.href}
+              className={l.tone && `nav-pill nav-pill-${l.tone}`}
+              aria-current={l.page === PAGE ? 'page' : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {l.label}
+            </a>
           ))}
           <a href={PORTAL_URL} className="btn btn-ghost nav-cta nav-login">
             Prijava
@@ -210,6 +362,7 @@ function Header() {
         <button
           className={`nav-toggle ${open ? 'is-open' : ''}`}
           aria-label="Meni"
+          aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
           <span />
@@ -221,14 +374,35 @@ function Header() {
   )
 }
 
+function ConsultationActions({ more }) {
+  return (
+    <>
+      <div className="hero-actions">
+        <a href="#kontakt" className="btn btn-primary">
+          Zakažite konsultaciju <IconArrowRight width={18} height={18} />
+        </a>
+        <a href={more.href} className="btn btn-ghost">{more.label}</a>
+      </div>
+      <p className="hero-note">Prva konsultacija je besplatna i bez obaveze.</p>
+    </>
+  )
+}
+
+function FlowCard({ flow }) {
+  return (
+    <div className="flow-card" aria-label={flow.title}>
+      <h3>{flow.title}</h3>
+      {flow.steps.map((f) => (
+        <div key={f.text} className={`flow-step ${f.auto ? 'is-auto' : ''}`}>
+          <b>{f.auto ? '✓' : f.n}</b>
+          <div>{f.text}<small>{f.small}</small></div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function Hero() {
-  const flow = [
-    { n: '1', text: 'Klijent popuni upit na sajtu', small: 'do sada: poruka na Viberu' },
-    { auto: true, text: 'Upit sam ulazi u listu kontakata', small: 'automatski' },
-    { auto: true, text: 'Pravi se nacrt ponude iz cenovnika', small: 'automatski' },
-    { n: '2', text: 'Vi pregledate i odobrite', small: 'jedan klik' },
-    { auto: true, text: 'PDF stiže klijentu, podsetnik za javljanje za 3 dana', small: 'automatski' },
-  ]
   return (
     <section id="top" className="hero">
       <div className="hero-glow" aria-hidden="true" />
@@ -236,31 +410,37 @@ function Hero() {
         <div className="hero-copy">
           <span className="eyebrow">Automatizacija za firme i domove</span>
           <h1>
-            Posao koji radite svaki dan —{' '}
-            <span className="text-lime">neka se radi sam.</span>
+            Vaš prostor. Jedan pametan sistem.{' '}
+            <span className="text-lime">Potpuna kontrola.</span>
           </h1>
           <p className="hero-lead">
-            Ponude, podsetnici, evidencije, prepisivanje iz jednog fajla u drugi. Pogledamo kako vaša
-            firma zaista radi i ubrzamo sve što se stalno ponavlja. Isti princip koristimo da pametne
-            domove učinimo jednostavnim.
+            Upravljanje domom i poslovnim prostorom ne mora da podrazumeva gomilu uređaja, aplikacija
+            i svakodnevnih podešavanja. Uz Smart Home, Smart Business i Smartino platformu,
+            automatizujemo procese, povezujemo sisteme i omogućavamo da sve funkcioniše kao jedna celina.
           </p>
-          <div className="hero-actions">
-            <a href="#kontakt" className="btn btn-primary">
-              Besplatan razgovor <IconArrowRight width={18} height={18} />
-            </a>
-            <a href="#primeri" className="btn btn-ghost">Pogledajte primere</a>
-          </div>
+          <ConsultationActions more={{ href: '#primeri', label: 'Pogledajte primere' }} />
+          <nav className="hero-products" aria-label="Naša rešenja">
+            {PRODUCTS.map((p) => <a key={p.href} href={p.href} className="btn btn-product">{p.label}</a>)}
+          </nav>
         </div>
+        <FlowCard flow={QUOTE_FLOW} />
+      </div>
+    </section>
+  )
+}
 
-        <div className="flow-card" aria-label="Primer toka: od upita do ponude">
-          <h3>Primer: od upita do ponude</h3>
-          {flow.map((f, i) => (
-            <div key={i} className={`flow-step ${f.auto ? 'is-auto' : ''}`}>
-              <b>{f.auto ? '✓' : f.n}</b>
-              <div>{f.text}<small>{f.small}</small></div>
-            </div>
-          ))}
+function LandingHero({ data, children }) {
+  return (
+    <section id="top" className="hero">
+      <div className="hero-glow" aria-hidden="true" />
+      <div className="container hero-grid">
+        <div className="hero-copy">
+          <span className="eyebrow">{data.eyebrow}</span>
+          <h1>{data.title} <span className="text-lime">{data.accent}</span></h1>
+          <p className="hero-lead">{data.lead}</p>
+          <ConsultationActions more={data.more} />
         </div>
+        {children}
       </div>
     </section>
   )
@@ -369,9 +549,9 @@ function Calculator() {
   )
 }
 
-function Platform() {
+function Platform({ id = 'platforma' }) {
   return (
-    <section id="platforma" className="platform">
+    <section id={id} className="platform">
       <div className="container">
         <div className="section-head">
           <span className="eyebrow">Smartino platforma</span>
@@ -406,7 +586,7 @@ function SmartHome() {
           <h2>Automatizacija počinje kod kuće</h2>
           <p className="section-sub">
             Isto razmišljanje primenjujemo na stanove i kuće: svetlo, klima, bezbednost i ulaz rade
-            sami, a vi upravljate sa telefona. Šest modularnih paketa, jedan HUB, jedna aplikacija.
+            sami, a vi upravljate sa telefona. Šest osnovnih i pet dodatnih paketa, jedan HUB, jedna aplikacija.
           </p>
           <div className="hero-actions">
             <a href="#paketi" className="btn btn-primary">
@@ -482,10 +662,10 @@ function Packages() {
       <div className="container">
         <div className="section-head">
           <span className="eyebrow">Pametni dom · ponuda</span>
-          <h2>Šest paketa, jedan sistem</h2>
+          <h2>Šest osnovnih paketa, jedan sistem</h2>
           <p className="section-sub">
-            Svaki paket rešava jednu potrebu i radi samostalno. Kombinujte ih po želji — svi se
-            povezuju na isti HUB i istu aplikaciju.
+            Za novogradnju i za već useljene stanove i kuće. Počnite od bilo kog paketa, kombinujte ih
+            po želji i dodajte nove kasnije. Za sve je dovoljan jedan HUB po stanu ili kući.
           </p>
         </div>
 
@@ -511,16 +691,105 @@ function Packages() {
   )
 }
 
-function HowWeWork() {
+function ExtraPackages() {
+  return (
+    <section id="dodatni-paketi" className="extra-packages">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">Novo za 2027.</span>
+          <h2>Dodatni paketi</h2>
+          <p className="section-sub">
+            Osnovni paketi pokrivaju svetla, sigurnost, grejanje i ulaz. Dodatni povezuju i struju,
+            kućne aparate i porodični raspored. Rade preko HUB-a koji već imate, pa vam treba samo
+            nekoliko novih uređaja i podešavanje.
+          </p>
+        </div>
+        <div className="package-grid">
+          {EXTRA_PACKAGES.map((pkg) => (
+            <article className="package-card" key={pkg.id}>
+              <div className="package-icon"><pkg.icon width={24} height={24} /></div>
+              <h3>{pkg.name}</h3>
+              <p className="package-tagline">{pkg.tagline}</p>
+              <p className="package-forwho">{pkg.text}</p>
+              <div className="package-devices">
+                <span>Uređaji</span>
+                <p>{pkg.devices}</p>
+              </div>
+            </article>
+          ))}
+          <div className="package-card package-note">
+            <h3>Birate samo ono što vam treba</h3>
+            <p>
+              Svaki dodatni paket može uz bilo koji osnovni i prikazuje se u istoj aplikaciji. Ne
+              morate da uzmete sve uređaje iz paketa.
+            </p>
+            <a href="#kontakt" className="btn btn-primary">Zakažite konsultaciju</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Screens() {
+  return (
+    <section id="interfejs" className="screens">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">Primeri interfejsa</span>
+          <h2>Ovako izgleda kad je sve na jednom mestu</h2>
+          <p className="section-sub">Isti pregled otvarate na telefonu, tabletu ili zidnom ekranu.</p>
+        </div>
+        <div className="screen-grid">
+          {SCREENS.map((s) => (
+            <figure key={s.title} className={s.wide ? 'is-wide' : undefined}>
+              <img src={s.src} width={s.w} height={s.h} alt={`Smartino aplikacija: ${s.title}`} loading="lazy" />
+              <figcaption><b>{s.title}</b> {s.text}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function CustomerAccount() {
+  return (
+    <section id="nalog" className="account">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">Za Smartino kupce</span>
+          <h2>Svaki kupac dobija svoj nalog</h2>
+          <p className="section-sub">
+            Sve o vašem pametnom domu, od prve ponude do servisa posle ugradnje, pa ne morate da
+            tražite stare mejlove i poruke.
+          </p>
+        </div>
+        <img className="account-screen" src={uiNalog} width={1390} height={361} alt="Nalog kupca na Smartino platformi" loading="lazy" />
+        <div className="module-grid">
+          {ACCOUNT.map((m) => (
+            <div className="module" key={m.title}>
+              <b>{m.title}</b>
+              <span>{m.text}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function HowWeWork({ title = 'Od razgovora do rezultata, u malim koracima', sub, steps = STEPS }) {
   return (
     <section id="kako-radimo" className="how">
       <div className="container">
         <div className="section-head">
           <span className="eyebrow">Kako radimo</span>
-          <h2>Od razgovora do rezultata, u malim koracima</h2>
+          <h2>{title}</h2>
+          {sub && <p className="section-sub">{sub}</p>}
         </div>
         <div className="how-grid">
-          {STEPS.map((s) => (
+          {steps.map((s) => (
             <div className="how-step" key={s.n}>
               <span className="how-n">{s.n}</span>
               <h3>{s.title}</h3>
@@ -584,7 +853,7 @@ function CtaBanner() {
     <section className="cta-banner">
       <div className="container cta-banner-inner">
         <h2>Spremni da ubrzate posao ili nadogradite dom?</h2>
-        <p>Recite nam šta vas najviše zamara ili kakav prostor imate — javljamo se s predlogom rešenja.</p>
+        <p>Recite nam nešto više o svom prostoru ili poslu, a mi se javljamo sa predlogom rešenja.</p>
         <a href="#kontakt" className="btn btn-primary">
           Kontaktirajte nas <IconArrowRight width={18} height={18} />
         </a>
@@ -593,16 +862,166 @@ function CtaBanner() {
   )
 }
 
+const CONTACT_FORMS = [
+  { id: 'prostor', label: 'Pametna kuća i biznis' },
+  { id: 'platforma', label: 'Platforma' },
+]
+
+// Spisak u dokumentu nije dovršen, pa je ovo predlog; "Drugo" pokriva ostalo.
+const OBJECT_TYPES = {
+  Privatni: ['Kuća', 'Stan', 'Vikendica', 'Drugo'],
+  Poslovni: ['Kancelarija', 'Lokal', 'Ugostiteljski objekat', 'Hotel ili apartmani', 'Magacin ili hala', 'Drugo'],
+}
+
+const PLATFORM_TOPICS = [
+  'Želim da zakažem prezentaciju platforme',
+  'Već koristim platformu i potrebna mi je podrška',
+  'Zanima me partnerska saradnja',
+  'Imam drugo pitanje',
+]
+
+function MailForm({ form, children }) {
+  const [state, setState] = useState('idle') // idle | sending | sent
+  const [error, setError] = useState('')
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const { website, ...fields } = Object.fromEntries(new FormData(e.currentTarget))
+    setState('sending')
+    setError('')
+    try {
+      const res = await fetch(`${ROOT}api/kontakt`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ form, website, fields }),
+      })
+      // Bez JSON potvrde upit nije poslat, makar odgovor bio 200.
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok || data.ok !== true) throw new Error(data.error)
+      setState('sent')
+    } catch (err) {
+      setState('idle')
+      setError(err instanceof TypeError || !err.message ? 'Poruka trenutno ne može da se pošalje.' : err.message)
+    }
+  }
+
+  if (state === 'sent') {
+    return (
+      <div className="contact-form form-sent" role="status">
+        <h3>Hvala, vaš upit je poslat.</h3>
+        <p>Odgovorićemo na email adresu koju ste ostavili.</p>
+      </div>
+    )
+  }
+
+  return (
+    <form className="contact-form" onSubmit={submit}>
+      {children}
+      <input className="form-trap" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      {error && (
+        <p className="form-error" role="alert">
+          {error} Možete nam pisati i direktno na <a href="mailto:office@smartino.rs">office@smartino.rs</a>.
+        </p>
+      )}
+      <button type="submit" className="btn btn-primary" disabled={state === 'sending'}>
+        {state === 'sending' ? 'Šaljemo...' : 'Pošaljite upit'} <IconArrowRight width={18} height={18} />
+      </button>
+    </form>
+  )
+}
+
+function Choice({ legend, name, options, value, onChange }) {
+  return (
+    <fieldset className="choice">
+      <legend>{legend}</legend>
+      <div className="choice-options">
+        {options.map((o) => (
+          <label key={o}>
+            <input
+              type="radio"
+              name={name}
+              value={o}
+              required
+              {...(onChange && { checked: value === o, onChange: () => onChange(o) })}
+            />
+            <span>{o}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+function PersonFields() {
+  return (
+    <>
+      <label>
+        Ime i prezime
+        <input type="text" name="Ime i prezime" autoComplete="name" required />
+      </label>
+      <label>
+        Email
+        <input type="email" name="Email" autoComplete="email" required />
+      </label>
+    </>
+  )
+}
+
+function SpaceForm() {
+  const [kind, setKind] = useState(PAGE === 'pametna-kuca' ? 'Privatni' : PAGE === 'pametni-biznis' ? 'Poslovni' : '')
+  return (
+    <MailForm form="prostor">
+      <PersonFields />
+      <Choice legend="Kakav objekat želite da automatizujete?" name="Objekat" options={Object.keys(OBJECT_TYPES)} value={kind} onChange={setKind} />
+      {kind && (
+        <label>
+          Tip objekta
+          <select key={kind} name="Tip objekta" defaultValue="" required>
+            <option value="" disabled>Izaberite tip objekta</option>
+            {OBJECT_TYPES[kind].map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </label>
+      )}
+      <label>
+        Recite nam nešto više o projektu
+        <textarea name="Projekat" rows={5} placeholder="Opišite nam svoj projekat – površinu objekta, šta želite da automatizujete, trenutnu fazu izgradnje ili sve dodatne informacije koje smatrate važnim." required />
+      </label>
+    </MailForm>
+  )
+}
+
+function PlatformForm() {
+  return (
+    <MailForm form="platforma">
+      <label>
+        Šta vas konkretno zanima u vezi sa našom platformom?
+        <select name="Tema" defaultValue="" required>
+          <option value="" disabled>Izaberite temu</option>
+          {PLATFORM_TOPICS.map((t) => <option key={t}>{t}</option>)}
+        </select>
+      </label>
+      <Choice legend="Ko će da koristi platformu?" name="Korisnik" options={['Privatni korisnik', 'Kompanija / poslovni korisnik']} />
+      <h3>Vaši podaci</h3>
+      <PersonFields />
+      <label>
+        Recite nam nešto više
+        <textarea name="Poruka" rows={5} placeholder="Opišite nam šta želite da saznate ili postignete korišćenjem naše platforme. Podelite sa nama eventualna pitanja, zahteve ili specifične potrebe." required />
+      </label>
+    </MailForm>
+  )
+}
+
 function Contact() {
+  const [form, setForm] = useState(PAGE === 'platforma' ? 'platforma' : 'prostor')
   return (
     <section id="kontakt" className="contact">
       <div className="container contact-grid">
         <div>
           <span className="eyebrow">Kontakt</span>
-          <h2>Ispričajte nam šta vas najviše zamara</h2>
+          <h2>Hajde da razgovaramo o vašem projektu</h2>
           <p className="section-sub">
-            Dovoljno je da opišete jedan posao koji radite stalno, ili prostor koji želite da učinite
-            pametnim. Odgovaramo sa predlogom šta se tu može ubrzati i orijentacionom cenom.
+            Izaberite šta vas zanima i napišite nam osnovno o projektu. Odgovaramo sa predlogom i
+            orijentacionom cenom.
           </p>
 
           <div className="contact-links">
@@ -617,38 +1036,16 @@ function Contact() {
           </div>
         </div>
 
-        <form
-          className="contact-form"
-          action="mailto:office@smartino.rs"
-          method="post"
-          encType="text/plain"
-        >
-          <label>
-            Ime i prezime
-            <input type="text" name="ime" required />
-          </label>
-          <label>
-            Email
-            <input type="email" name="email" required />
-          </label>
-          <label>
-            Šta vas zanima?
-            <select name="paket" defaultValue="">
-              <option value="" disabled>Izaberite temu</option>
-              <option value="Automatizacija posla">Automatizacija posla u firmi</option>
-              <option value="Smartino platforma">Smartino platforma (ponude, projekti, servis)</option>
-              {PACKAGES.map((p) => <option key={p.id} value={p.name}>{p.name} — {p.tagline}</option>)}
-              <option value="Nisam siguran/na">Nisam siguran/na — treba mi savet</option>
-            </select>
-          </label>
-          <label>
-            Poruka
-            <textarea name="poruka" rows={4} placeholder="Koji posao radite stalno, ili kakav prostor imate?" required />
-          </label>
-          <button type="submit" className="btn btn-primary">
-            Pošaljite upit <IconArrowRight width={18} height={18} />
-          </button>
-        </form>
+        <div className="contact-panel">
+          <div className="tabs" role="group" aria-label="Tema upita">
+            {CONTACT_FORMS.map((f) => (
+              <button key={f.id} type="button" aria-pressed={form === f.id} className={`tab ${form === f.id ? 'is-on' : ''}`} onClick={() => setForm(f.id)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+          {form === 'prostor' ? <SpaceForm /> : <PlatformForm />}
+        </div>
       </div>
     </section>
   )
@@ -658,12 +1055,12 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-row">
-        <a href="#top" className="brand">
+        <a href={HOME_HREF} className="brand">
           <img src={logo} alt="Smartino" className="brand-mark" />
           <span className="brand-name">Smartino</span>
         </a>
         <nav className="footer-nav">
-          {NAV_LINKS.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
+          {NAV_LINKS.map((l) => <a key={l.label} href={l.href}>{l.label}</a>)}
         </nav>
         <p className="footer-copy">© {new Date().getFullYear()} Smartino. Sva prava zadržana.</p>
       </div>
@@ -671,22 +1068,79 @@ function Footer() {
   )
 }
 
+function HomePage() {
+  return (
+    <>
+      <Hero />
+      <Pain />
+      <Examples />
+      <Calculator />
+      <HowWeWork />
+      <Platform />
+      <CustomerAccount />
+      <SmartHome />
+      <Packages />
+      <ExtraPackages />
+      <Screens />
+      <Simulator />
+      <Work />
+      <Faq />
+    </>
+  )
+}
+
+function LandingPage() {
+  const data = LANDINGS[PAGE]
+  const process = <HowWeWork title={data.processTitle} sub={data.processSub} steps={data.steps} />
+
+  if (PAGE === 'pametna-kuca') {
+    return (
+      <>
+        <LandingHero data={data}>
+          <div className="hero-visual" aria-hidden="true"><HeroApartment /></div>
+        </LandingHero>
+        {process}
+        <Packages />
+        <ExtraPackages />
+        <Screens />
+        <Simulator />
+        <Work />
+      </>
+    )
+  }
+  if (PAGE === 'pametni-biznis') {
+    return (
+      <>
+        <LandingHero data={data}><FlowCard flow={OFFICE_FLOW} /></LandingHero>
+        {process}
+        <Examples />
+        <Calculator />
+      </>
+    )
+  }
+  return (
+    <>
+      <LandingHero data={data}><FlowCard flow={QUOTE_FLOW} /></LandingHero>
+      {process}
+      <Platform id="moduli" />
+      <CustomerAccount />
+      <Faq />
+    </>
+  )
+}
+
 export default function App() {
+  // Sadržaj se crta tek posle učitavanja, pa pregledač sam ne nađe sekciju iz adrese (npr. /#primeri).
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
   return (
     <>
       <Header />
       <main>
-        <Hero />
-        <Pain />
-        <Examples />
-        <Calculator />
-        <HowWeWork />
-        <Platform />
-        <SmartHome />
-        <Packages />
-        <Simulator />
-        <Work />
-        <Faq />
+        {PAGE === 'home' ? <HomePage /> : <LandingPage />}
         <CtaBanner />
         <Contact />
       </main>

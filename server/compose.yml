@@ -1,0 +1,23 @@
+# Slanje upita sa kontakt forme. Nema javni port: do njega dolazi samo nginx sajta (/api/kontakt) preko mreže smartino_edge.
+# SMTP podaci dolaze iz --env-file (vidi scripts/deploy-website.sh), nikad iz ovog repoa.
+name: smartino-form
+services:
+  form:
+    build: .
+    image: smartino-form:local
+    container_name: smartino-form
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 96m
+    environment:
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:?}
+      SMTP_USER: ${SMTP_USER:?}
+      SMTP_PASS: ${SMTP_PASS:?}
+      MAIL_FROM: ${MAIL_FROM:?}
+      MAIL_TO: office@smartino.rs
+    networks: [edge]
+networks:
+  edge: { external: true, name: smartino_edge }

@@ -132,3 +132,19 @@ export const IconBolt = (p) => (
     <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor" stroke="none" />
   </svg>
 )
+
+export const IconPanel = (p) => (
+  <svg {...base} {...p}>
+    <rect x="3" y="5" width="18" height="13" rx="2.5" />
+    <path d="M7 9h5M7 12.5h3" />
+    <circle cx="16" cy="11.5" r="2" />
+  </svg>
+)
+
+export const IconUsers = (p) => (
+  <svg {...base} {...p}>
+    <circle cx="9" cy="8" r="3.2" />
+    <path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" />
+    <path d="M15.5 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14c2.1.7 3.5 2.5 3.5 5" />
+  </svg>
+)

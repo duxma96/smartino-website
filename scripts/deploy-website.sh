@@ -6,7 +6,7 @@
 #   bash scripts/deploy-website.sh --rollback # vrati prethodnu verziju
 #
 # Treba: SSH kljuc krnjaicd ucitan u Windows ssh-agent (ssh-add $env:USERPROFILE\.ssh\krnjaicd).
-# Dira SAMO kontejner "website". Platforma (Huly) i podaci se ne diraju.
+# Dira SAMO kontejnere "website" i "smartino-form" (slanje kontakt forme). Platforma (Huly) i podaci se ne diraju.
 # Pre svakog deploya cuva se prethodni image kao smartino-website:prev, pa je povratak jedan korak.
 # Ako novi sajt ne odgovara HTTP 200, skripta sama vraca prethodnu verziju.
 set -euo pipefail
@@ -33,6 +33,7 @@ ROLLBACK=0
 "$SSH" "${SSH_OPTS[@]}" "$SERVER" bash -s -- "$REPO" "$REF" "$URL" "$ROLLBACK" <<'REMOTE'
 set -euo pipefail
 REPO="$1"; REF="$2"; URL="$3"; ROLLBACK="$4"
+FORM_ENV="$HOME/smartino4/app.env"
 cd /opt/smartino-infra
 
 check() {
@@ -67,11 +68,24 @@ git -c advice.detachedHead=false clone -q --depth 1 --branch "$REF" "$REPO" "$TM
 [ -f "$TMP/src/package.json" ] || { echo "Nije uspelo preuzimanje $REF" >&2; exit 1; }
 echo "Verzija: $(git -C "$TMP/src" log -1 --format='%h %s')"
 
+# Servis koji šalje upite sa kontakt forme na office@. SMTP nalog je isti koji koristi aplikacija.
+echo "Pokrecem slanje forme..."
+docker compose --env-file "$FORM_ENV" -f "$TMP/src/server/compose.yml" up -d --build --quiet-pull
+form_ok() {
+  for _ in $(seq 1 10); do
+    docker exec smartino-form node -e "fetch('http://localhost:4020/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))" && return 0
+    sleep 2
+  done
+  return 1
+}
+form_ok || { echo "Forma ne moze da se prijavi na SMTP, sajt nije menjan." >&2; docker logs --tail 5 smartino-form >&2; exit 1; }
+
 # cuva trenutni image za povratak
 docker image inspect smartino-website:local >/dev/null 2>&1 && docker tag smartino-website:local smartino-website:prev
 
 echo "Gradim..."
-docker build -q -f images/website/Dockerfile --build-context "site=$TMP/src" -t smartino-website:local images/website >/dev/null
+docker build -q -f "$TMP/src/deploy/Dockerfile" -t smartino-website:local "$TMP/src" >/dev/null
+
 docker compose up -d website
 
 if check; then

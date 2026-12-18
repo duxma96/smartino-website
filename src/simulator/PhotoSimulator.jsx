@@ -25,25 +25,7 @@ const ROOMS = [
   { id: 'balkon', name: 'Balkon', rects: [[100, 478, 128, 106]], ambient: 24, glowR: 0.5 },
 ]
 
-// Vrata i otvoreni prolazi: [soba A, soba B, x, y, w, h]. Između soba se prelazi samo kroz ove pravougaonike.
-// Označeno ručno po slici (2026-10-23).
-const GATES = [
-  ['spavaca1', 'hodnik', 368, 148, 24, 56],
-  ['kupatilo1', 'spavaca2', 436, 140, 60, 20], // kupatilo je u sklopu spavaće 2
-  ['spavaca2', 'hodnik', 430, 150, 20, 54],
-  ['spavaca3', 'hodnik', 306, 254, 28, 54],
-  ['kupatilo2', 'hodnik', 432, 254, 18, 44],
-  ['kupatilo2', 'ostava', 582, 252, 26, 46],
-  ['hodnik', 'kuhinja', 392, 322, 22, 98],
-  ['hodnik', 'dnevna', 322, 404, 80, 30],
-  ['kuhinja', 'dnevna', 390, 410, 30, 56],
-  ['kuhinja', 'trpezarija', 402, 440, 192, 40],
-  ['kuhinja', 'vesernica', 588, 364, 16, 44],
-  ['dnevna', 'trpezarija', 379, 466, 12, 130],
-  ['dnevna', 'balkon', 222, 470, 22, 92],
-  ['trpezarija', 'terasa', 580, 468, 16, 128],
-]
-
+const WALL = 24 // najveći razmak između soba (debljina zida) u pikselima slike
 const TOUR = ['hodnik', 'dnevna', 'trpezarija', 'kuhinja', 'kupatilo2', 'spavaca3', 'hodnik', 'spavaca1', 'hodnik', 'spavaca2', 'hodnik', 'vesernica', 'terasa']
 const GENRES = ['Isključena', 'Lounge', 'Jazz', 'Pop', 'Klasika']
 const BY_ID = Object.fromEntries(ROOMS.map((r) => [r.id, r]))
@@ -64,21 +46,6 @@ const round1 = (n) => Math.round(n * 10) / 10
 const clamp01 = (n) => Math.min(1, Math.max(0, n))
 const pct = (v, total) => `${(v / total) * 100}%`
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
-
-// Najbliža tačka unutar sobe (unija pravougaonika) datoj tački — tu "stane" tačka kad udari u zid.
-function nearest(room, p) {
-  let best = null
-  let bestD = Infinity
-  for (const [x, y, w, h] of room.rects) {
-    const q = { x: Math.min(x + w, Math.max(x, p.x)), y: Math.min(y + h, Math.max(y, p.y)) }
-    const d = (q.x - p.x) ** 2 + (q.y - p.y) ** 2
-    if (d < bestD) { bestD = d; best = q }
-  }
-  return best
-}
-
-const passesGate = (a, b, q) =>
-  GATES.some(([ga, gb, x, y, w, h]) => ((ga === a && gb === b) || (ga === b && gb === a)) && inRect(q, [x, y, w, h]))
 
 // Konus vazduha iz klime: trougao od uređaja do dalje ivice + tri linije strujanja.
 function coneGeom({ x, y, angle }) {
@@ -229,23 +196,14 @@ export default function PhotoSimulator() {
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), [])
 
-  // Pomeraj tačke: unutar iste sobe prati miš 1:1, između soba prolazi samo kroz vrata.
+  // Tačka prati miš 1:1 preko cele slike. Na zidu između soba ostaje upaljena poslednja soba, da svetlo ne treperi.
   const follow = (t) => {
-    let cur = curRef.current
-    const tr = hit(t)
-    let p = t
-    if (!cur) {
-      if (!tr) return
-      cur = tr.id
-    } else if (tr?.id !== cur) {
-      const q = nearest(BY_ID[cur], t)
-      if (tr && passesGate(cur, tr.id, q)) cur = tr.id
-      else p = q
-    }
-    setDot(p)
-    if (cur !== curRef.current) {
-      curRef.current = cur
-      setRoomId(cur)
+    setDot(t)
+    const last = curRef.current && BY_ID[curRef.current]
+    const next = hit(t)?.id ?? (last?.rects.some((rc) => inRect(t, rc, WALL)) ? last.id : null)
+    if (next !== curRef.current) {
+      curRef.current = next
+      setRoomId(next)
     }
   }
 
@@ -290,7 +248,7 @@ export default function PhotoSimulator() {
         <h2>Vidite automatizaciju u akciji</h2>
         <p>{isTouch.current
           ? 'Stan se obilazi sam, soba po soba. Dodirnite neku sobu ispod mape da stanete u nju. Svetlo se pali čim uđete, klima hladi do zadate temperature, a muzika vas prati iz sobe u sobu.'
-          : 'Pomerajte miš kroz stan — kao u pravom stanu, kroz zidove se ne prolazi, samo kroz vrata. Svetlo se pali čim uđete, klima hladi do zadate temperature, a muzika vas prati iz sobe u sobu.'}</p>
+          : 'Pomerajte miš preko stana. Svetlo se pali čim uđete, klima hladi do zadate temperature, a muzika vas prati iz sobe u sobu.'}</p>
       </div>
 
       <div className="ps-grid">
@@ -397,9 +355,6 @@ export default function PhotoSimulator() {
                 {ROOMS.map((r) => r.rects.map(([x, y, w, h], i) => (
                   <rect key={r.id + i} x={x} y={y} width={w} height={h} fill="none" stroke="#3ddc84" strokeWidth="1.5" />
                 )))}
-                {GATES.map(([, , x, y, w, h], i) => (
-                  <rect key={i} x={x} y={y} width={w} height={h} fill="rgba(255,60,60,.45)" stroke="#ff3c3c" />
-                ))}
               </g>
             )}
           </svg>
