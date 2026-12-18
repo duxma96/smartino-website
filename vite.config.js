@@ -14,7 +14,7 @@ export default defineConfig({
   preview: { proxy },
   build: {
     rollupOptions: {
-      input: ['index.html', 'pametna-kuca/index.html', 'pametni-biznis/index.html', 'platforma/index.html'],
+      input: ['index.html', 'pametna-kuca/index.html', 'pametni-biznis/index.html', 'kamere/index.html', 'platforma/index.html'],
     },
   },
 })

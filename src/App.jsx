@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import logo from './assets/logo.png'
-import install1 from './assets/install-1.jpg'
-import install2 from './assets/install-2.jpg'
-import install3 from './assets/install-3.jpg'
+import kamera1 from './assets/kamera-1.webp'
+import kamera2 from './assets/kamera-2.webp'
+import kamera3 from './assets/kamera-3.webp'
+import kamera4 from './assets/kamera-4.webp'
+import kamera5 from './assets/kamera-5.webp'
+import kamera6 from './assets/kamera-6.webp'
 import apartmentTop from './assets/apartment-top.png'
 import uiEnergija from './assets/ui-energija.webp'
 import uiSoba from './assets/ui-soba.webp'
@@ -142,11 +145,20 @@ const ACCOUNT = [
   { title: 'Servis i garancija', text: 'Stanje intervencija i garancije na ugrađenu opremu.' },
 ]
 
-const STEPS = [
-  { n: '01', title: 'Saslušamo', text: 'Pitamo kako radite i gde se vreme gubi. Bez obaveze i bez tehničkih izraza.' },
-  { n: '02', title: 'Predložimo', text: 'Jasno: šta automatizujemo prvo, šta kasnije i koliko to košta.' },
-  { n: '03', title: 'Napravimo i probamo', text: 'Prvo jedan mali posao, da vidite razliku. Tek onda sledeći.' },
-  { n: '04', title: 'Ostanemo uz vas', text: 'Podrška, izmene i novi poslovi kako firma raste.' },
+const CAMERA_FEATURES = [
+  { title: 'Slika uživo', text: 'Kamere gledate u realnom vremenu sa telefona, i kada niste tu.' },
+  { title: 'Unutra i napolju', text: 'Biramo kameru i mesto prema prostoru: ulaz, dvorište, hodnik, lokal ili magacin.' },
+  { title: 'Povezano sa senzorima', text: 'Uz kamere idu senzori pokreta i senzori na vratima i prozorima, pa odmah znate šta se desilo.' },
+  { title: 'Na istom ekranu', text: 'Kamere su u istoj aplikaciji kao svetla, klima i ulaz, a mogu i na pametnom displeju na zidu.' },
+]
+
+const CAMERA_PHOTOS = [
+  { src: kamera1, alt: 'Spoljna kamera na fasadi' },
+  { src: kamera2, alt: 'Kamera na plafonu u enterijeru' },
+  { src: kamera3, alt: 'Spoljna kamera pored ulaza' },
+  { src: kamera4, alt: 'Kamera na plafonu hodnika' },
+  { src: kamera5, alt: 'Spoljna kamera na uglu objekta' },
+  { src: kamera6, alt: 'Kamera na plafonu pored rasvete' },
 ]
 
 const PAIN = [
@@ -206,33 +218,57 @@ const PORTAL_URL = getPortalUrl()
 // Svaka strana ima svoj index.html (data-page, data-root). Putanje su relativne, pa sajt radi i u podfolderu.
 const { page: PAGE = 'home', root: ROOT = './' } = document.documentElement.dataset
 
-// Sekcije koje postoje na podstranama; sve ostalo vodi na početnu.
-const PAGE_SECTIONS = {
-  'pametna-kuca': ['kako-radimo', 'paketi', 'dodatni-paketi', 'interfejs', 'simulator', 'kontakt'],
-  'pametni-biznis': ['primeri', 'kako-radimo', 'racunica', 'kontakt'],
-  platforma: ['kako-radimo', 'moduli', 'nalog', 'pitanja', 'kontakt'],
+// Četiri izbora. Na početnoj se sadržaj ispod vrha menja po izboru, a svaki ima i svoju adresu (za Google i oglase).
+const PRODUCTS = [
+  { id: 'pametna-kuca', label: 'Pametna kuća', tone: 'navy' },
+  { id: 'pametni-biznis', label: 'Pametni biznis', tone: 'navy' },
+  { id: 'kamere', label: 'Kamere', tone: 'navy' },
+  { id: 'platforma', label: 'Platforma', tone: 'green' },
+]
+
+// Sekcije koje postoje samo uz određen izbor. Ostale (kako-radimo, ostalo, kontakt) su uvek tu.
+const PRODUCT_SECTIONS = {
+  'pametna-kuca': ['paketi', 'dodatni-paketi', 'interfejs', 'simulator'],
+  'pametni-biznis': ['primeri', 'poznato', 'racunica'],
+  kamere: ['mogucnosti', 'paketi-kamere', 'sa-terena'],
+  platforma: ['moduli', 'nalog', 'pitanja'],
+}
+
+// Stare adrese sekcija (do 2.2.0) koje su možda negde podeljene.
+const OLD_HASHES = { 'pametni-dom': 'pametna-kuca' }
+
+// Iz adrese (#...) izvodi koji je izbor aktivan i na koji deo strane treba skočiti.
+function readHash(current) {
+  const raw = decodeURIComponent(window.location.hash.slice(1))
+  const hash = OLD_HASHES[raw] ?? raw
+  if (PAGE !== 'home') return { product: PAGE, target: hash }
+  if (PRODUCTS.some((p) => p.id === hash)) return { product: hash, target: 'izbor' }
+  const owner = Object.keys(PRODUCT_SECTIONS).find((id) => PRODUCT_SECTIONS[id].includes(hash))
+  return { product: owner ?? current, target: hash }
 }
 
 function sectionHref(id) {
-  return PAGE === 'home' || PAGE_SECTIONS[PAGE].includes(id) ? `#${id}` : `${ROOT}#${id}`
+  const elsewhere = PAGE !== 'home' && !PRODUCT_SECTIONS[PAGE].includes(id)
+  return elsewhere ? `${ROOT}#${id}` : `#${id}`
+}
+
+const productHref = (id) => `${ROOT}${id}/`
+
+// Link vodi na pravu stranu (Google, novi tab), a običan klik na početnoj samo menja sadržaj ispod.
+function pickProduct(e, id) {
+  if (PAGE !== 'home' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  if (window.location.hash === `#${id}`) document.getElementById('izbor').scrollIntoView()
+  else window.location.hash = id
 }
 
 const HOME_HREF = PAGE === 'home' ? '#top' : ROOT
 
 const NAV_LINKS = [
-  { href: sectionHref('primeri'), label: 'Automatizacija' },
-  { href: sectionHref('kako-radimo'), label: 'Kako radimo' },
-  { href: `${ROOT}platforma/`, label: 'Platforma', page: 'platforma', tone: 'green' },
-  { href: `${ROOT}pametna-kuca/`, label: 'Pametni dom', page: 'pametna-kuca', tone: 'navy' },
-  { href: `${ROOT}pametni-biznis/`, label: 'Pametni biznis', page: 'pametni-biznis', tone: 'navy' },
+  { href: '#kako-radimo', label: 'Kako radimo' },
+  ...PRODUCTS.map((p) => ({ href: productHref(p.id), label: p.label, product: p.id, tone: p.tone })),
   { href: sectionHref('simulator'), label: 'Uživo' },
   { href: '#kontakt', label: 'Kontakt', tone: 'green' },
-]
-
-const PRODUCTS = [
-  { href: `${ROOT}pametna-kuca/`, label: 'Pametna kuća' },
-  { href: `${ROOT}pametni-biznis/`, label: 'Pametni biznis' },
-  { href: `${ROOT}platforma/`, label: 'Platforma' },
 ]
 
 const QUOTE_FLOW = {
@@ -243,6 +279,17 @@ const QUOTE_FLOW = {
     { auto: true, text: 'Pravi se nacrt ponude iz cenovnika', small: 'automatski' },
     { n: '2', text: 'Vi pregledate i odobrite', small: 'jedan klik' },
     { auto: true, text: 'PDF stiže klijentu, podsetnik za javljanje za 3 dana', small: 'automatski' },
+  ],
+}
+
+const PROJECT_FLOW = {
+  title: 'Primer: od ponude do garancije',
+  steps: [
+    { n: '1', text: 'Kupac prihvati ponudu', small: 'otvara je preko linka, bez prijave' },
+    { auto: true, text: 'Iz ponude se pravi lista za poručivanje', small: 'automatski' },
+    { n: '2', text: 'Ekipa upisuje sate i fotografije', small: 'sa telefona, uz svaki posao' },
+    { auto: true, text: 'Kupac na svom nalogu vidi dokle se stiglo', small: 'automatski' },
+    { auto: true, text: 'Podsetnik stiže pre isteka garancije', small: 'automatski' },
   ],
 }
 
@@ -289,6 +336,21 @@ const LANDINGS = {
       { n: '04', title: 'Predaja i podrška', text: 'Pokažemo timu kako se sistem koristi i ostajemo uz vas za izmene i nove potrebe.' },
     ],
   },
+  kamere: {
+    eyebrow: 'Kamere i video nadzor',
+    title: 'Vidite šta se dešava,',
+    accent: 'i kada niste tu.',
+    lead: 'Postavljamo kamere u kućama, stanovima i poslovnim prostorima i povezujemo ih sa ostatkom sistema. Sliku uživo gledate sa telefona, gde god da ste.',
+    more: { href: '#sa-terena', label: 'Pogledajte fotografije' },
+    processTitle: 'Od obilaska prostora do slike na telefonu.',
+    processSub: 'Četiri koraka, od prvog razgovora do sistema koji radi.',
+    steps: [
+      { n: '01', title: 'Razgovor', text: 'Pitamo šta želite da pokrijete: ulaz, dvorište, hodnik, lokal ili ceo objekat.' },
+      { n: '02', title: 'Raspored i ponuda', text: 'Predlažemo koliko kamera treba i gde idu, sa jasnom cenom.' },
+      { n: '03', title: 'Ugradnja', text: 'Postavljamo kamere, povezujemo ih i podešavamo uglove zajedno sa vama.' },
+      { n: '04', title: 'Predaja i podrška', text: 'Podešavamo pristup na vašim telefonima i ostajemo tu za pitanja i proširenja.' },
+    ],
+  },
   platforma: {
     eyebrow: 'Smartino platforma',
     title: 'Ceo posao, od ponude do garancije,',
@@ -327,7 +389,7 @@ function useScrolled(threshold = 12) {
   return scrolled
 }
 
-function Header() {
+function Header({ product }) {
   const scrolled = useScrolled()
   const [open, setOpen] = useState(false)
 
@@ -345,8 +407,11 @@ function Header() {
               key={l.label}
               href={l.href}
               className={l.tone && `nav-pill nav-pill-${l.tone}`}
-              aria-current={l.page === PAGE ? 'page' : undefined}
-              onClick={() => setOpen(false)}
+              aria-current={l.product && l.product === product ? 'true' : undefined}
+              onClick={(e) => {
+                setOpen(false)
+                if (l.product) pickProduct(e, l.product)
+              }}
             >
               {l.label}
             </a>
@@ -402,7 +467,7 @@ function FlowCard({ flow }) {
   )
 }
 
-function Hero() {
+function Hero({ product }) {
   return (
     <section id="top" className="hero">
       <div className="hero-glow" aria-hidden="true" />
@@ -418,9 +483,19 @@ function Hero() {
             i svakodnevnih podešavanja. Uz Smart Home, Smart Business i Smartino platformu,
             automatizujemo procese, povezujemo sisteme i omogućavamo da sve funkcioniše kao jedna celina.
           </p>
-          <ConsultationActions more={{ href: '#primeri', label: 'Pogledajte primere' }} />
+          <ConsultationActions more={{ href: sectionHref('primeri'), label: 'Pogledajte primere' }} />
           <nav className="hero-products" aria-label="Naša rešenja">
-            {PRODUCTS.map((p) => <a key={p.href} href={p.href} className="btn btn-product">{p.label}</a>)}
+            {PRODUCTS.map((p) => (
+              <a
+                key={p.id}
+                href={productHref(p.id)}
+                className="btn btn-product"
+                aria-current={p.id === product ? 'true' : undefined}
+                onClick={(e) => pickProduct(e, p.id)}
+              >
+                {p.label}
+              </a>
+            ))}
           </nav>
         </div>
         <FlowCard flow={QUOTE_FLOW} />
@@ -429,14 +504,17 @@ function Hero() {
   )
 }
 
-function LandingHero({ data, children }) {
+// Uvod izabranog proizvoda: na svojoj adresi je vrh strane (h1), a na početnoj prva sekcija ispod vrha (h2).
+function ProductIntro({ data, children }) {
+  const top = PAGE !== 'home'
+  const Title = top ? 'h1' : 'h2'
   return (
-    <section id="top" className="hero">
-      <div className="hero-glow" aria-hidden="true" />
+    <section id={top ? 'top' : undefined} className={top ? 'hero' : 'product-intro'}>
+      {top && <div className="hero-glow" aria-hidden="true" />}
       <div className="container hero-grid">
         <div className="hero-copy">
           <span className="eyebrow">{data.eyebrow}</span>
-          <h1>{data.title} <span className="text-lime">{data.accent}</span></h1>
+          <Title>{data.title} <span className="text-lime">{data.accent}</span></Title>
           <p className="hero-lead">{data.lead}</p>
           <ConsultationActions more={data.more} />
         </div>
@@ -448,7 +526,7 @@ function LandingHero({ data, children }) {
 
 function Pain() {
   return (
-    <section className="pain">
+    <section id="poznato" className="pain">
       <div className="container">
         <span className="eyebrow">Poznato?</span>
         <h2>Koliko vremena odlazi na isto, iznova</h2>
@@ -549,9 +627,9 @@ function Calculator() {
   )
 }
 
-function Platform({ id = 'platforma' }) {
+function Platform() {
   return (
-    <section id={id} className="platform">
+    <section id="moduli" className="platform">
       <div className="container">
         <div className="section-head">
           <span className="eyebrow">Smartino platforma</span>
@@ -571,32 +649,6 @@ function Platform({ id = 'platforma' }) {
         </div>
         <div className="hero-actions">
           <a href={PORTAL_URL} className="btn btn-ghost">Prijava u aplikaciju</a>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function SmartHome() {
-  return (
-    <section id="pametni-dom" className="smart-home">
-      <div className="container hero-grid">
-        <div>
-          <span className="eyebrow">Pametni dom</span>
-          <h2>Automatizacija počinje kod kuće</h2>
-          <p className="section-sub">
-            Isto razmišljanje primenjujemo na stanove i kuće: svetlo, klima, bezbednost i ulaz rade
-            sami, a vi upravljate sa telefona. Šest osnovnih i pet dodatnih paketa, jedan HUB, jedna aplikacija.
-          </p>
-          <div className="hero-actions">
-            <a href="#paketi" className="btn btn-primary">
-              Pogledajte pakete <IconArrowRight width={18} height={18} />
-            </a>
-            <a href="#simulator" className="btn btn-ghost">Isprobajte simulator uživo</a>
-          </div>
-        </div>
-        <div className="hero-visual" aria-hidden="true">
-          <HeroApartment />
         </div>
       </div>
     </section>
@@ -656,6 +708,24 @@ function HeroApartment() {
   )
 }
 
+function PackageCard({ pkg }) {
+  return (
+    <article className="package-card">
+      <div className="package-icon"><pkg.icon width={24} height={24} /></div>
+      <h3>{pkg.name}</h3>
+      <p className="package-tagline">{pkg.tagline}</p>
+      <p className="package-forwho">{pkg.forWho}</p>
+      <ul className="package-includes">
+        {pkg.includes.map((line) => <li key={line}>{line}</li>)}
+      </ul>
+      <div className="package-devices">
+        <span>Uređaji</span>
+        <p>{pkg.devices.join(' · ')}</p>
+      </div>
+    </article>
+  )
+}
+
 function Packages() {
   return (
     <section id="paketi" className="packages">
@@ -670,21 +740,7 @@ function Packages() {
         </div>
 
         <div className="package-grid">
-          {PACKAGES.map((pkg) => (
-            <article className="package-card" key={pkg.id}>
-              <div className="package-icon"><pkg.icon width={24} height={24} /></div>
-              <h3>{pkg.name}</h3>
-              <p className="package-tagline">{pkg.tagline}</p>
-              <p className="package-forwho">{pkg.forWho}</p>
-              <ul className="package-includes">
-                {pkg.includes.map((line, i) => <li key={i}>{line}</li>)}
-              </ul>
-              <div className="package-devices">
-                <span>Uređaji</span>
-                <p>{pkg.devices.join(' · ')}</p>
-              </div>
-            </article>
-          ))}
+          {PACKAGES.map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
         </div>
       </div>
     </section>
@@ -779,14 +835,14 @@ function CustomerAccount() {
   )
 }
 
-function HowWeWork({ title = 'Od razgovora do rezultata, u malim koracima', sub, steps = STEPS }) {
+function HowWeWork({ title, sub, steps }) {
   return (
     <section id="kako-radimo" className="how">
       <div className="container">
         <div className="section-head">
           <span className="eyebrow">Kako radimo</span>
           <h2>{title}</h2>
-          {sub && <p className="section-sub">{sub}</p>}
+          <p className="section-sub">{sub}</p>
         </div>
         <div className="how-grid">
           {steps.map((s) => (
@@ -823,23 +879,19 @@ function Faq() {
   )
 }
 
-function Work() {
-  const photos = [install1, install2, install3]
+function CameraFeatures() {
   return (
-    <section className="work">
-      <div className="container work-grid">
-        <div className="work-copy">
-          <span className="eyebrow">Sa terena</span>
-          <h2>Deo naših instalacija</h2>
-          <p>
-            Od senzora do sigurnosnih kamera — svaki uređaj postavljamo i povezujemo tako da radi
-            neprimetno, u pozadini vašeg svakodnevnog života.
-          </p>
+    <section id="mogucnosti">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">Šta dobijate</span>
+          <h2>Nadzor koji je deo istog sistema</h2>
         </div>
-        <div className="work-photos">
-          {photos.map((src, i) => (
-            <div className="work-photo" key={i}>
-              <img src={src} alt="Smartino instalacija" loading="lazy" />
+        <div className="module-grid">
+          {CAMERA_FEATURES.map((f) => (
+            <div className="module" key={f.title}>
+              <b>{f.title}</b>
+              <span>{f.text}</span>
             </div>
           ))}
         </div>
@@ -848,14 +900,50 @@ function Work() {
   )
 }
 
-function CtaBanner() {
+function CameraPackages() {
   return (
-    <section className="cta-banner">
+    <section id="paketi-kamere" className="extra-packages">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">Paketi za bezbednost</span>
+          <h2>Počnite od senzora ili odmah od kamera</h2>
+          <p className="section-sub">Broj kamera i senzora prilagođavamo vašem prostoru.</p>
+        </div>
+        <div className="package-grid package-grid-two">
+          {PACKAGES.filter((p) => p.id.startsWith('security')).map((pkg) => <PackageCard key={pkg.id} pkg={pkg} />)}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function CameraPhotos() {
+  return (
+    <section id="sa-terena">
+      <div className="container">
+        <div className="section-head">
+          <span className="eyebrow">Sa terena</span>
+          <h2>Kamere koje smo postavili</h2>
+        </div>
+        <div className="camera-grid">
+          {CAMERA_PHOTOS.map((p) => <img key={p.src} src={p.src} alt={p.alt} width={1200} height={676} loading="lazy" />)}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Other() {
+  return (
+    <section id="ostalo" className="cta-banner">
       <div className="container cta-banner-inner">
-        <h2>Spremni da ubrzate posao ili nadogradite dom?</h2>
-        <p>Recite nam nešto više o svom prostoru ili poslu, a mi se javljamo sa predlogom rešenja.</p>
+        <h2>Želite da automatizujete nešto što nije na spisku?</h2>
+        <p>
+          Ovo nisu jedine stvari koje radimo. Javite nam se sa bilo kakvim zahtevom za automatizaciju
+          i naći ćemo rešenje za vas.
+        </p>
         <a href="#kontakt" className="btn btn-primary">
-          Kontaktirajte nas <IconArrowRight width={18} height={18} />
+          Opišite nam svoju ideju <IconArrowRight width={18} height={18} />
         </a>
       </div>
     </section>
@@ -863,7 +951,7 @@ function CtaBanner() {
 }
 
 const CONTACT_FORMS = [
-  { id: 'prostor', label: 'Pametna kuća i biznis' },
+  { id: 'prostor', label: 'Kuća, biznis i kamere' },
   { id: 'platforma', label: 'Platforma' },
 ]
 
@@ -880,7 +968,7 @@ const PLATFORM_TOPICS = [
   'Imam drugo pitanje',
 ]
 
-function MailForm({ form, children }) {
+function MailForm({ form, product, children }) {
   const [state, setState] = useState('idle') // idle | sending | sent
   const [error, setError] = useState('')
 
@@ -893,7 +981,7 @@ function MailForm({ form, children }) {
       const res = await fetch(`${ROOT}api/kontakt`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ form, website, fields }),
+        body: JSON.stringify({ form, website, fields: { ...fields, 'Izabrano na sajtu': PRODUCTS.find((p) => p.id === product).label } }),
       })
       // Bez JSON potvrde upit nije poslat, makar odgovor bio 200.
       const data = await res.json().catch(() => ({}))
@@ -967,10 +1055,11 @@ function PersonFields() {
   )
 }
 
-function SpaceForm() {
-  const [kind, setKind] = useState(PAGE === 'pametna-kuca' ? 'Privatni' : PAGE === 'pametni-biznis' ? 'Poslovni' : '')
+function SpaceForm({ product }) {
+  const [picked, setKind] = useState(null)
+  const kind = picked ?? { 'pametna-kuca': 'Privatni', 'pametni-biznis': 'Poslovni' }[product] ?? ''
   return (
-    <MailForm form="prostor">
+    <MailForm form="prostor" product={product}>
       <PersonFields />
       <Choice legend="Kakav objekat želite da automatizujete?" name="Objekat" options={Object.keys(OBJECT_TYPES)} value={kind} onChange={setKind} />
       {kind && (
@@ -990,9 +1079,9 @@ function SpaceForm() {
   )
 }
 
-function PlatformForm() {
+function PlatformForm({ product }) {
   return (
-    <MailForm form="platforma">
+    <MailForm form="platforma" product={product}>
       <label>
         Šta vas konkretno zanima u vezi sa našom platformom?
         <select name="Tema" defaultValue="" required>
@@ -1011,8 +1100,10 @@ function PlatformForm() {
   )
 }
 
-function Contact() {
-  const [form, setForm] = useState(PAGE === 'platforma' ? 'platforma' : 'prostor')
+function Contact({ product }) {
+  // Dok posetilac sam ne izabere formu, ona prati izbor na strani.
+  const [picked, setForm] = useState(null)
+  const form = picked ?? (product === 'platforma' ? 'platforma' : 'prostor')
   return (
     <section id="kontakt" className="contact">
       <div className="container contact-grid">
@@ -1044,7 +1135,7 @@ function Contact() {
               </button>
             ))}
           </div>
-          {form === 'prostor' ? <SpaceForm /> : <PlatformForm />}
+          {form === 'prostor' ? <SpaceForm product={product} /> : <PlatformForm product={product} />}
         </div>
       </div>
     </section>
@@ -1060,7 +1151,9 @@ function Footer() {
           <span className="brand-name">Smartino</span>
         </a>
         <nav className="footer-nav">
-          {NAV_LINKS.map((l) => <a key={l.label} href={l.href}>{l.label}</a>)}
+          {NAV_LINKS.map((l) => (
+            <a key={l.label} href={l.href} onClick={(e) => l.product && pickProduct(e, l.product)}>{l.label}</a>
+          ))}
         </nav>
         <p className="footer-copy">© {new Date().getFullYear()} Smartino. Sva prava zadržana.</p>
       </div>
@@ -1068,81 +1161,85 @@ function Footer() {
   )
 }
 
-function HomePage() {
-  return (
-    <>
-      <Hero />
-      <Pain />
-      <Examples />
-      <Calculator />
-      <HowWeWork />
-      <Platform />
-      <CustomerAccount />
-      <SmartHome />
-      <Packages />
-      <ExtraPackages />
-      <Screens />
-      <Simulator />
-      <Work />
-      <Faq />
-    </>
-  )
-}
-
-function LandingPage() {
-  const data = LANDINGS[PAGE]
+function ProductContent({ product }) {
+  const data = LANDINGS[product]
   const process = <HowWeWork title={data.processTitle} sub={data.processSub} steps={data.steps} />
 
-  if (PAGE === 'pametna-kuca') {
+  if (product === 'pametni-biznis') {
     return (
       <>
-        <LandingHero data={data}>
-          <div className="hero-visual" aria-hidden="true"><HeroApartment /></div>
-        </LandingHero>
-        {process}
-        <Packages />
-        <ExtraPackages />
-        <Screens />
-        <Simulator />
-        <Work />
-      </>
-    )
-  }
-  if (PAGE === 'pametni-biznis') {
-    return (
-      <>
-        <LandingHero data={data}><FlowCard flow={OFFICE_FLOW} /></LandingHero>
+        <ProductIntro data={data}><FlowCard flow={OFFICE_FLOW} /></ProductIntro>
         {process}
         <Examples />
+        <Pain />
         <Calculator />
       </>
     )
   }
+  if (product === 'kamere') {
+    return (
+      <>
+        <ProductIntro data={data}>
+          <img className="intro-photo" src={kamera1} alt="Spoljna kamera koju smo postavili" width={1200} height={676} />
+        </ProductIntro>
+        {process}
+        <CameraFeatures />
+        <CameraPackages />
+        <CameraPhotos />
+      </>
+    )
+  }
+  if (product === 'platforma') {
+    return (
+      <>
+        <ProductIntro data={data}><FlowCard flow={PROJECT_FLOW} /></ProductIntro>
+        {process}
+        <Platform />
+        <CustomerAccount />
+        <Faq />
+      </>
+    )
+  }
   return (
     <>
-      <LandingHero data={data}><FlowCard flow={QUOTE_FLOW} /></LandingHero>
+      <ProductIntro data={data}>
+        <div className="hero-visual" aria-hidden="true"><HeroApartment /></div>
+      </ProductIntro>
       {process}
-      <Platform id="moduli" />
-      <CustomerAccount />
-      <Faq />
+      <Packages />
+      <ExtraPackages />
+      <Screens />
+      <Simulator />
     </>
   )
 }
 
 export default function App() {
-  // Sadržaj se crta tek posle učitavanja, pa pregledač sam ne nađe sekciju iz adrese (npr. /#primeri).
+  const [view, setView] = useState(() => readHash(PRODUCTS[0].id))
+  const first = useRef(true)
+
   useEffect(() => {
-    const id = window.location.hash.slice(1)
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+    const onHash = () => setView((v) => readHash(v.product))
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
   }, [])
+
+  // Tražena sekcija postoji tek pošto se sadržaj nacrta, pa se na nju skače odavde, a ne iz pregledača.
+  useEffect(() => {
+    if (view.target) document.getElementById(view.target)?.scrollIntoView({ behavior: first.current ? 'instant' : 'smooth' })
+    first.current = false
+  }, [view])
 
   return (
     <>
-      <Header />
+      <Header product={view.product} />
       <main>
-        {PAGE === 'home' ? <HomePage /> : <LandingPage />}
-        <CtaBanner />
-        <Contact />
+        {PAGE === 'home' && <Hero product={view.product} />}
+        <div id="izbor" className="product-content">
+          <ProductContent key={view.product} product={view.product} />
+        </div>
+        <Other />
+        <Contact product={view.product} />
       </main>
       <Footer />
     </>

@@ -16,12 +16,12 @@ const TOTAL = 60
 // Samo ova polja prolaze u mejl: [naziv, najveća dužina, obavezno]
 const FORMS = {
   prostor: {
-    subject: 'Upit sa sajta: pametna kuća i biznis',
-    fields: [['Ime i prezime', 120, true], ['Email', 200, true], ['Objekat', 60, true], ['Tip objekta', 80, true], ['Projekat', 5000, true]],
+    subject: 'Upit sa sajta: kuća, biznis i kamere',
+    fields: [['Ime i prezime', 120, true], ['Email', 200, true], ['Objekat', 60, true], ['Tip objekta', 80, true], ['Projekat', 5000, true], ['Izabrano na sajtu', 60, false]],
   },
   platforma: {
     subject: 'Upit sa sajta: Smartino platforma',
-    fields: [['Ime i prezime', 120, true], ['Email', 200, true], ['Tema', 120, true], ['Korisnik', 60, true], ['Poruka', 5000, true]],
+    fields: [['Ime i prezime', 120, true], ['Email', 200, true], ['Tema', 120, true], ['Korisnik', 60, true], ['Poruka', 5000, true], ['Izabrano na sajtu', 60, false]],
   },
 }
 const EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]+$/
@@ -96,7 +96,7 @@ async function handle(req) {
     to: TO,
     replyTo: { name, address: values.Email },
     subject: `${form.subject} (${name})`,
-    text: form.fields.map(([n]) => `${n}:\n${values[n]}`).join('\n\n') + '\n\n--\nPoslato sa kontakt forme na smartino.rs. Odgovor na ovaj mejl ide pravo pošiljaocu.',
+    text: form.fields.filter(([n]) => values[n]).map(([n]) => `${n}:\n${values[n]}`).join('\n\n') + '\n\n--\nPoslato sa kontakt forme na smartino.rs. Odgovor na ovaj mejl ide pravo pošiljaocu.',
   })
   console.log(DRY ? `PROBA: ${info.message}` : `poslato: ${body.form} ${info.messageId}`)
   return [200, { ok: true }]
